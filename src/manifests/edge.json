@@ -18,7 +18,7 @@
       "run_at": "document_end"
     }
   ],
-  "description": "Automatic time tracking for Edge.",
+  "description": "自动记录你在 Edge 中的上网时间。",
   "devtools_page": "devtools.html",
   "homepage_url": "https://wakatime.com",
   "host_permissions": ["https://api.wakatime.com/*", "https://wakatime.com/*"],

@@ -73,11 +73,16 @@ WakaTime 的浏览器扩展(Chrome / Firefox / Edge):统计用户在各网站上
 
 fork 版本号 = 上游版本号 + `-fork.N`(N 为 fork 修改序号,纯同步沿用当前值,首个修改发布从 1 起);基于上游未发布代码的发布标 GitHub Pre-release,版本串加 `-pre.日期`(`-pre.YYYYMMDD`);Release 标题标 `（fork）`/`（upstream）` 区分来源,不进版本串。基于上游最新正式发布且无本 fork 修改时无内容可发,不发。
 
+扩展 manifest 里的 `version` 必须是 Chrome/Edge 接受的纯数字(1~4 段,不允许 `-fork.N` 后缀),因此扩展内版本写成 `上游版本.fork序号`(如 `4.2.0.1`);Git tag 与 Release 版本串仍用 `4.2.0-fork.1`。
+
 ## 功能清单
 
 本节是功能登记的**唯一事实源**:新功能合入集成分支时在此登记一条(`**功能名** — 一句话说明`),功能下线时移除。agent 需要了解本 fork 有哪些功能时只读本节即可,不要为读功能清单去打开 README(那里只是给人看的镜像)。代码演变见 git 历史(`git log upstream/master..master --no-merges`)。
 
-- (暂无登记,第一个功能合入时添加)
+- **界面汉化** — 弹窗、设置页与提示文案全部改为简体中文
+- **暗色主题** — 界面固定为暗色(Bootswatch darkly),含导航栏与表单控件配色修正
+- **统计口径** — 无解析器页面的心跳记为 browsing / Browsing,不再显示 Unknown
+- **域名级排除规则** — 排除列表按域名生效,添加一次即覆盖该域名下的所有页面
 
 `README.md` 顶部的 `vibe-feature-registry` 标记块是本节给人看的镜像:登记/移除功能时,同一个动作里同步更新本节和该标记块,防止两处漂移。
 

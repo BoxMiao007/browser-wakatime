@@ -111,11 +111,11 @@ export interface Config {
 const config: Config = {
   alert: {
     failure: {
-      text: 'There was an error while saving the options!',
+      text: '保存设置时出错！',
       type: 'danger',
     },
     success: {
-      text: 'Options have been saved!',
+      text: '设置已保存！',
       type: 'success',
     },
   },
@@ -188,9 +188,9 @@ const config: Config = {
 
   tooltips: {
     allGood: '',
-    ignored: 'This URL is ignored',
-    notSignedIn: 'Not signed In',
-    trackingDisabled: 'Not logging',
+    ignored: '此网址已被忽略',
+    notSignedIn: '未登录',
+    trackingDisabled: '未在记录',
   },
   trackSocialMedia: true,
 
