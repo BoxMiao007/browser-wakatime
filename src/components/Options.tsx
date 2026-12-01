@@ -127,7 +127,21 @@ export default function Options(): JSX.Element {
           handleChange={updateDenyListState}
           label="排除的网站"
           sites={state.denyList}
-          helpText="按域名排除：添加一次即可排除该域名下的所有页面。"
+          helpText={
+            <ul className="small mb-0 ps-3">
+              <li>按域名生效：添加一次即排除该域名下的所有页面。</li>
+              <li>
+                可填域名、完整网址或 <code>*</code> 通配符，网址中的路径不生效。
+              </li>
+              <li>
+                例：<code>youtube.com</code>、<code>*google*</code>、
+                <code>https://example.com/a</code>
+              </li>
+              <li>
+                本地项目：<code>localhost</code>、<code>127.0.0.1</code>，不需要带端口。
+              </li>
+            </ul>
+          }
         />
       );
     }

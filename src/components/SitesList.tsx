@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 
 type Props = {
   handleChange: (sites: string[]) => void;
-  helpText: string;
+  helpText: React.ReactNode;
   label: string;
   projectNamePlaceholder?: string;
   sites: string[];
@@ -68,7 +68,7 @@ export default function SitesList({
         <i className="fa fa-fw fa-plus me-2" />
         添加网站
       </button>
-      <span className="text-body-secondary">{helpText}</span>
+      <div className="text-body-secondary">{helpText}</div>
     </div>
   );
 }
