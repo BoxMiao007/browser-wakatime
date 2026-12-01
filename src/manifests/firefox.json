@@ -24,7 +24,7 @@
       "run_at": "document_end"
     }
   ],
-  "description": "Automatic time tracking for Firefox.",
+  "description": "自动记录你在 Firefox 中的上网时间。",
   "devtools_page": "devtools.html",
   "homepage_url": "https://wakatime.com",
   "icons": {
@@ -34,11 +34,18 @@
   },
   "manifest_version": 2,
   "name": "WakaTime",
+  "optional_permissions": ["<all_urls>"],
   "options_ui": {
     "chrome_style": false,
     "page": "options.html"
   },
-  "permissions": ["alarms", "tabs", "storage", "activeTab", "https://api.wakatime.com/*", "https://wakatime.com/*"],
-  "optional_permissions": ["<all_urls>"],
+  "permissions": [
+    "alarms",
+    "tabs",
+    "storage",
+    "activeTab",
+    "https://api.wakatime.com/*",
+    "https://wakatime.com/*"
+  ],
   "version": "4.2.0"
 }

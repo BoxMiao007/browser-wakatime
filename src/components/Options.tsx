@@ -111,13 +111,6 @@ export default function Options(): JSX.Element {
     }));
   }, []);
 
-  const updateTheme = useCallback((theme: string) => {
-    setState((oldState) => ({
-      ...oldState,
-      theme: theme === 'light' ? 'light' : 'dark',
-    }));
-  }, []);
-
   const toggleSocialMedia = useCallback(() => {
     setState((oldState) => ({
       ...oldState,
@@ -132,19 +125,19 @@ export default function Options(): JSX.Element {
       return (
         <SitesList
           handleChange={updateDenyListState}
-          label="Exclude"
+          label="排除的网站"
           sites={state.denyList}
-          helpText="Sites that you don't want to show in your reports."
+          helpText="按域名排除：添加一次即可排除该域名下的所有页面。"
         />
       );
     }
     return (
       <SitesList
         handleChange={updateAllowListState}
-        label="Include"
+        label="包含的网站"
         sites={state.allowList}
         projectNamePlaceholder="http://google.com&#10;http://myproject.com/MyProject"
-        helpText="Only track these sites."
+        helpText="只记录这些网站。"
       />
     );
   }, [
@@ -169,7 +162,7 @@ export default function Options(): JSX.Element {
                 autoFocus={true}
                 type="text"
                 className={`form-control ${isApiKeyValid ? '' : 'is-invalid'}`}
-                placeholder="API key"
+                placeholder="粘贴 WakaTime API Key"
                 value={state.apiKey}
                 onChange={(e) => setState({ ...state, apiKey: e.target.value })}
               />
@@ -177,7 +170,7 @@ export default function Options(): JSX.Element {
 
             <div className="form-group mb-4">
               <label htmlFor="loggingStyle" className="form-label">
-                Logging style
+                记录方式
               </label>
               <select
                 id="loggingStyle"
@@ -186,8 +179,8 @@ export default function Options(): JSX.Element {
                 value={state.loggingStyle}
                 onChange={(e) => updateLoggingStyle(e.target.value)}
               >
-                <option value="deny">All except excluded sites</option>
-                <option value="allow">Only allowed sites</option>
+                <option value="deny">记录所有网站，排除下方列表</option>
+                <option value="allow">仅记录下方列表中的网站</option>
               </select>
             </div>
 
@@ -195,7 +188,7 @@ export default function Options(): JSX.Element {
 
             <div className="form-group mb-4">
               <label htmlFor="loggingType" className="form-label">
-                Logging type
+                记录粒度
               </label>
               <select
                 id="loggingType"
@@ -203,29 +196,14 @@ export default function Options(): JSX.Element {
                 value={state.loggingType}
                 onChange={(e) => updateLoggingType(e.target.value)}
               >
-                <option value="domain">Only the domain</option>
-                <option value="url">Entire URL</option>
-              </select>
-            </div>
-
-            <div className="form-group mb-4">
-              <label htmlFor="selectTheme" className="form-label mb-0">
-                Theme
-              </label>
-              <select
-                id="selectTheme"
-                className="form-control"
-                value={state.theme}
-                onChange={(e) => updateTheme(e.target.value)}
-              >
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
+                <option value="domain">仅域名</option>
+                <option value="url">完整 URL</option>
               </select>
             </div>
 
             <div className="form-group mb-4">
               <label htmlFor="selectHost" className="form-label mb-0">
-                Hostname
+                主机名
               </label>
               <input
                 id="selectHost"
@@ -234,21 +212,21 @@ export default function Options(): JSX.Element {
                 value={state.hostname}
                 onChange={(e) => setState({ ...state, hostname: e.target.value })}
               />
-              <span className="text-secondary">
-                Optional name of local machine. By default &apos;Unknown Hostname&apos;.
+              <span className="text-body-secondary">
+                本机名称，可留空，默认使用 &apos;Unknown Hostname&apos;。
               </span>
             </div>
 
             <CustomProjectNameList
               sites={state.customProjectNames}
-              label="Custom Project Names"
+              label="自定义项目名"
               handleChange={updateCustomProjectNamesState}
               helpText=""
             />
 
             <div className="form-group mb-4">
               <label htmlFor="apiUrl" className="form-label mb-0">
-                API Url
+                API 地址
               </label>
 
               <input
@@ -271,7 +249,7 @@ export default function Options(): JSX.Element {
                     checked={state.trackSocialMedia}
                     onChange={toggleSocialMedia}
                   />
-                  <span onClick={toggleSocialMedia}>Track social media sites</span>
+                  <span onClick={toggleSocialMedia}>记录社交媒体网站</span>
                 </div>
                 <button
                   type="button"
@@ -279,7 +257,7 @@ export default function Options(): JSX.Element {
                   data-bs-toggle="modal"
                   data-bs-target="#socialSitesModal"
                 >
-                  Sites
+                  网站列表
                 </button>
                 <div
                   className="modal fade"
@@ -291,13 +269,13 @@ export default function Options(): JSX.Element {
                     <div className="modal-content">
                       <div className="modal-header">
                         <h4 className="modal-title fs-5" id="socialSitesModalLabel">
-                          Social Media Sites
+                          社交媒体网站
                         </h4>
                         <button
                           type="button"
                           className="btn-close"
                           data-bs-dismiss="modal"
-                          aria-label="Close"
+                          aria-label="关闭"
                         />
                       </div>
                       <div className="modal-body">
@@ -308,14 +286,14 @@ export default function Options(): JSX.Element {
                               socialMediaSites,
                             }));
                           }}
-                          label="Social"
+                          label="网站"
                           sites={state.socialMediaSites}
-                          helpText="Sites that you don't want to show in your reports."
+                          helpText="这些社交网站不会出现在报告中。"
                         />
                       </div>
                       <div className="modal-footer">
                         <button type="button" className="btn btn-primary" data-bs-dismiss="modal">
-                          Close
+                          关闭
                         </button>
                       </div>
                     </div>
@@ -330,10 +308,10 @@ export default function Options(): JSX.Element {
                   type="button"
                   className={`btn btn-primary ${state.loading ? 'disabled' : ''}`}
                   disabled={state.loading}
-                  data-loading-text="Loading..."
+                  data-loading-text="保存中..."
                   onClick={handleSubmit}
                 >
-                  Save
+                  保存
                 </button>
               </div>
             </div>

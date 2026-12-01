@@ -1,2 +1,24 @@
 $navbar-margin-bottom: 0px;
 $navbar-border-radius: 0px;
+
+// darkly 的 navbar 沿用浅色变量组，品牌与链接需改为浅色才在暗底上可见
+.navbar {
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+  --bs-navbar-color: rgba(255, 255, 255, 0.75);
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.25);
+}
+
+// darkly 的表单控件是白底深字，与暗色界面冲突，统一改为暗底浅字
+.form-control,
+.form-select {
+  background-color: #303030;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+
+  &:focus {
+    background-color: #303030;
+    color: #fff;
+  }
+}

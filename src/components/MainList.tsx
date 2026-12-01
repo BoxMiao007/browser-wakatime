@@ -74,7 +74,7 @@ export default function MainList({
             <blockquote>
               <p>{totalTimeLoggedToday}</p>
               <small>
-                <cite className="text-body-secondary">TOTAL TIME LOGGED TODAY</cite>
+                <cite className="text-body-secondary">今日已记录时间</cite>
               </small>
             </blockquote>
           </div>
@@ -93,7 +93,7 @@ export default function MainList({
                 className="btn btn-danger btn-block w-100 btn-sm"
               >
                 <i className="fa fa-fw fa-eye-slash me-2" />
-                Ignore site
+                忽略此网站
               </a>
             </p>
           </div>
@@ -104,13 +104,13 @@ export default function MainList({
       <div className="list-group my-3">
         <a href="#" className="list-group-item text-body-secondary" onClick={openOptionsPage}>
           <i className="fa fa-fw fa-cogs me-2" />
-          Options
+          设置
         </a>
         {isLoading ? null : user ? (
           <div>
             <a href="#" className="list-group-item text-body-secondary" onClick={logoutUser}>
               <i className="fa fa-fw fa-sign-out me-2" />
-              Logout
+              退出登录
             </a>
           </div>
         ) : (
@@ -121,7 +121,7 @@ export default function MainList({
             className="list-group-item text-body-secondary"
           >
             <i className="fa fa-fw fa-sign-in me-2" />
-            Login
+            登录
           </a>
         )}
       </div>
@@ -134,7 +134,7 @@ export default function MainList({
                 onClick={disableLogging}
                 className="btn btn-danger btn-block w-100 btn-sm"
               >
-                Disable logging
+                暂停记录
               </a>
             </p>
           </div>
@@ -151,7 +151,7 @@ export default function MainList({
                 onClick={enableLogging}
                 className="btn btn-success btn-block w-100 btn-sm"
               >
-                Enable logging
+                开始记录
               </a>
             </p>
           </div>

@@ -66,7 +66,7 @@ export default function CustomProjectNameList({
               </div>
               <div className="flex-fill">
                 <input
-                  placeholder={projectNamePlaceholder ?? 'Project Name'}
+                  placeholder={projectNamePlaceholder ?? '项目名'}
                   value={site.projectName}
                   className="form-control"
                   onChange={(e) => handleOnProjectNameChange(e, i)}
@@ -86,7 +86,7 @@ export default function CustomProjectNameList({
 
       <button type="button" onClick={handleAddNewSite} className="btn btn-default col-12">
         <i className="fa fa-fw fa-plus me-2" />
-        Add Project Name
+        添加项目名
       </button>
     </div>
   );

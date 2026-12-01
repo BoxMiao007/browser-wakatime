@@ -66,9 +66,9 @@ export default function SitesList({
 
       <button type="button" onClick={handleAddNewSite} className="btn btn-default col-12">
         <i className="fa fa-fw fa-plus me-2" />
-        Add Site
+        添加网站
       </button>
-      <span className="text-secondary">{helpText}</span>
+      <span className="text-body-secondary">{helpText}</span>
     </div>
   );
 }

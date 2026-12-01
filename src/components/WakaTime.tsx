@@ -93,7 +93,7 @@ export default function WakaTime(): JSX.Element {
       {isApiKeyValid && extensionStatus === 'notSignedIn' ? (
         <Alert
           type={config.alert.failure.type}
-          text="Invalid API key or API url"
+          text="API Key 或 API 地址无效，点击修改"
           onClick={() => browser.runtime.openOptionsPage()}
           style={{ cursor: 'pointer' }}
         />
@@ -101,7 +101,7 @@ export default function WakaTime(): JSX.Element {
       {isApiKeyValid ? null : (
         <Alert
           type={config.alert.failure.type}
-          text="Please update your api key"
+          text="请更新 API Key"
           onClick={() => browser.runtime.openOptionsPage()}
           style={{ cursor: 'pointer' }}
         />

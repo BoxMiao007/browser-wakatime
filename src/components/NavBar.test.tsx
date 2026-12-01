@@ -33,7 +33,7 @@ describe('NavBar', () => {
               target="_blank"
             >
               <img
-                src="graphics/wakatime-logo-48.png"
+                src="graphics/wakatime-logo-48-white.png"
               />
               <div>
                 WakaTime
@@ -42,7 +42,7 @@ describe('NavBar', () => {
             <button
               aria-controls="userInfoCollapse"
               aria-expanded="false"
-              aria-label="Toggle navigation"
+              aria-label="切换导航"
               class="navbar-toggler"
               data-bs-target="#userInfoCollapse"
               data-bs-toggle="collapse"
@@ -51,7 +51,7 @@ describe('NavBar', () => {
               <span
                 class="sr-only"
               >
-                Toggle navigation
+                切换导航
               </span>
               <i
                 class="fa fa-fw fa-cogs"
@@ -81,7 +81,7 @@ describe('NavBar', () => {
                   <i
                     class="fa fa-fw fa-info me-2"
                   />
-                  About
+                  关于
                   <span
                     class="caret"
                   />
@@ -102,7 +102,7 @@ describe('NavBar', () => {
                       <i
                         class="fa fa-fw fa-bug me-2"
                       />
-                      Report an Issue
+                      反馈问题
                     </a>
                   </li>
                   <li
@@ -117,7 +117,7 @@ describe('NavBar', () => {
                       <i
                         class="fa fa-fw fa-github me-2"
                       />
-                      View on GitHub
+                      GitHub 仓库
                     </a>
                   </li>
                 </ul>

@@ -1,12 +1,18 @@
 <!-- vibe-coding-declaration:begin -->
+
 > [!IMPORTANT]
 > 本仓库由 AI 开发与维护，所有代码变更均由 AI 执行。
+
 <!-- vibe-coding-declaration:end -->
 
 <!-- vibe-feature-registry:begin -->
+
 ## 本 Fork 功能清单
 
-- (暂无登记,第一个功能合入时添加)
+- **界面汉化** — 弹窗、设置页与提示文案全部改为简体中文
+- **暗色主题** — 界面固定为暗色(Bootswatch darkly),含导航栏与表单控件配色修正
+- **统计口径** — 无解析器页面的心跳记为 browsing / Browsing,不再显示 Unknown
+- **域名级排除规则** — 排除列表按域名生效,添加一次即覆盖该域名下的所有页面
 <!-- vibe-feature-registry:end -->
 
 # browser-wakatime

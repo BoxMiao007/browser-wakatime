@@ -3,7 +3,7 @@ import moment from 'moment';
 import { v4 as uuid4 } from 'uuid';
 import browser, { Tabs } from 'webextension-polyfill';
 import config, { ExtensionStatus } from '../config/config';
-import { EntityType, Heartbeat, HeartbeatsBulkResponse } from '../types/heartbeats';
+import { Category, EntityType, Heartbeat, HeartbeatsBulkResponse } from '../types/heartbeats';
 import getDomainFromUrl, { getDomain } from '../utils/getDomainFromUrl';
 import { IS_EDGE, IS_FIREFOX, getOperatingSystem } from '../utils/operatingSystem';
 import { Settings, getApiUrl, getSettings } from '../utils/settings';
@@ -13,6 +13,20 @@ import { changeExtensionStatus } from '../utils/changeExtensionStatus';
 
 /* eslint-disable no-fallthrough */
 /* eslint-disable default-case */
+
+/**
+ * 排除规则按域名生效：条目写域名、URL 或通配都能命中该域名下的所有页面，避免同一域名的不同网页重复添加。
+ */
+const matchesSiteRule = (pattern: string, url: string): boolean => {
+  const domain = pattern
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+    .replace(/^www\./i, '')
+    .split('/')[0];
+  return (
+    new RegExp(pattern.replace(/\*/g, '.*')).test(url) ||
+    new RegExp(domain.replace(/\*/g, '.*')).test(url)
+  );
+};
 
 class WakaTimeCore {
   tabsWithDevtoolsOpen: Tabs.Tab[];
@@ -65,12 +79,7 @@ class WakaTimeCore {
     }
 
     if (settings.loggingStyle === 'deny') {
-      return (
-        settings.denyList.find((pattern) => {
-          const re = new RegExp(pattern.replace(/\*/g, '.*'));
-          return re.test(url);
-        }) == undefined
-      );
+      return !settings.denyList.some((pattern) => matchesSiteRule(pattern, url));
     }
     return (
       settings.allowList.find((pattern) => {
@@ -143,11 +152,11 @@ class WakaTimeCore {
       throw Error('Missing tab id.');
     }
 
-    const heartbeat = (
-      (await browser.tabs.sendMessage(tab.id, { task: 'getHeartbeatFromPage', url })) as {
-        heartbeat?: OptionalHeartbeat;
-      }
-    ).heartbeat;
+    // 页面没有内容脚本（chrome-extension://、file://、PDF 等）时 sendMessage 会 reject，按“无解析器”处理
+    const response = await browser.tabs
+      .sendMessage(tab.id, { task: 'getHeartbeatFromPage', url })
+      .catch(() => undefined);
+    const heartbeat = (response as { heartbeat?: OptionalHeartbeat } | undefined)?.heartbeat;
 
     if (isPassiveActivity && !heartbeat) {
       return;
@@ -159,11 +168,12 @@ class WakaTimeCore {
 
     return {
       branch: heartbeat?.branch ?? '<<LAST_BRANCH>>',
-      category: heartbeat?.category,
+      category: heartbeat?.category ?? Category.browsing,
       entity: heartbeat?.entity ?? entity,
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
       id: uuid4(),
-      language: heartbeat?.language,
+      // 浏览页没有语言，写 Browsing 以便和真正未识别的记录区分；代价是它会成为 <<LAST_LANGUAGE>> 的继承值
+      language: heartbeat?.language ?? 'Browsing',
       plugin: heartbeat?.plugin,
       project: projectNameFromList ?? heartbeat?.project ?? '<<LAST_PROJECT>>',
       time: this.getCurrentTime(),

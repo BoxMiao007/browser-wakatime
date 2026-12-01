@@ -56,7 +56,7 @@ describe('MainList', () => {
               <i
                 class="fa fa-fw fa-cogs me-2"
               />
-              Options
+              设置
             </a>
           </div>
           <div

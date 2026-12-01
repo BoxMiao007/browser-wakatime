@@ -10,7 +10,7 @@ export default function NavBar(): JSX.Element {
 
   const signedInAs = () => {
     if (user) {
-      return <p className="text-secondary">Signed in</p>;
+      return <p className="text-body-secondary">已登录</p>;
     } else {
       return <div />;
     }
@@ -28,7 +28,7 @@ export default function NavBar(): JSX.Element {
             className="text-body-secondary link-underline link-underline-opacity-0 d-flex w-100 align-items-center"
           >
             <i className="fa fa-fw fa-filter me-2" />
-            Custom Rules
+            自定义规则
           </a>
         </li>
       );
@@ -49,7 +49,7 @@ export default function NavBar(): JSX.Element {
             className="text-body-secondary link-underline link-underline-opacity-0 d-flex w-100 align-items-center"
           >
             <i className="fa fa-fw fa-tachometer me-2" />
-            Dashboard
+            仪表盘
           </a>
         </li>
       );
@@ -62,7 +62,7 @@ export default function NavBar(): JSX.Element {
     <nav className="navbar shadow-none" role="navigation">
       <div className="navbar-header d-flex w-100 justify-content-between">
         <a target="_blank" className="navbar-brand" href="https://wakatime.com" rel="noreferrer">
-          <img src="graphics/wakatime-logo-48.png" />
+          <img src="graphics/wakatime-logo-48-white.png" />
           <div>WakaTime</div>
         </a>
         <button
@@ -72,9 +72,9 @@ export default function NavBar(): JSX.Element {
           data-bs-target="#userInfoCollapse"
           aria-controls="userInfoCollapse"
           aria-expanded="false"
-          aria-label="Toggle navigation"
+          aria-label="切换导航"
         >
-          <span className="sr-only">Toggle navigation</span>
+          <span className="sr-only">切换导航</span>
           <i className="fa fa-fw fa-cogs" />
         </button>
       </div>
@@ -93,7 +93,7 @@ export default function NavBar(): JSX.Element {
               aria-expanded="false"
             >
               <i className="fa fa-fw fa-info me-2" />
-              About
+              关于
               <span className="caret" />
             </a>
             <ul className="dropdown-menu shadow-none ms-4" role="menu">
@@ -105,7 +105,7 @@ export default function NavBar(): JSX.Element {
                   className="text-body-secondary link-underline link-underline-opacity-0 d-flex w-100 align-items-center"
                 >
                   <i className="fa fa-fw fa-bug me-2" />
-                  Report an Issue
+                  反馈问题
                 </a>
               </li>
               <li className="mb-2">
@@ -116,7 +116,7 @@ export default function NavBar(): JSX.Element {
                   className="text-body-secondary link-underline link-underline-opacity-0 d-flex w-100 align-items-center"
                 >
                   <i className="fa fa-fw fa-github me-2" />
-                  View on GitHub
+                  GitHub 仓库
                 </a>
               </li>
             </ul>
