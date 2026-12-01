@@ -4,6 +4,18 @@ import { IS_FIREFOX } from './operatingSystem';
 
 type ColorIconTypes = 'gray' | 'red' | 'white' | '';
 
+// storage.sync 有每分钟写入次数上限（MAX_WRITE_OPERATIONS_PER_MINUTE），而每条心跳都会刷新状态。
+// 缓存已知的存储值，只在状态真正变化时才写一次，避免写配额被打满。
+let storedStatus: ExtensionStatus | undefined;
+
+const isStatusStored = async (status: ExtensionStatus): Promise<boolean> => {
+  if (storedStatus === undefined) {
+    const items = await browser.storage.sync.get({ extensionStatus: '' });
+    storedStatus = items.extensionStatus as ExtensionStatus;
+  }
+  return storedStatus === status;
+};
+
 /**
  * Sets status of the extension.
  */
@@ -28,7 +40,15 @@ export async function changeExtensionStatus(status: ExtensionStatus): Promise<vo
     default:
       break;
   }
-  await browser.storage.sync.set({ extensionStatus: status });
+
+  if (await isStatusStored(status)) return;
+  storedStatus = status;
+  try {
+    await browser.storage.sync.set({ extensionStatus: status });
+  } catch (err: unknown) {
+    // 写配额超限不影响图标与心跳流程；状态只是提示用，下次变化时再写
+    console.warn(err);
+  }
 }
 
 /**

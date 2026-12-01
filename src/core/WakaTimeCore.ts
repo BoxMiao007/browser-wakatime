@@ -175,7 +175,8 @@ class WakaTimeCore {
       // 浏览页没有语言，写 Browsing 以便和真正未识别的记录区分；代价是它会成为 <<LAST_LANGUAGE>> 的继承值
       language: heartbeat?.language ?? 'Browsing',
       plugin: heartbeat?.plugin,
-      project: projectNameFromList ?? heartbeat?.project ?? '<<LAST_PROJECT>>',
+      // 浏览页没有项目，兜底写 Browser，避免全部落在“无项目”里；站点解析器或自定义映射有值时保留
+      project: projectNameFromList ?? heartbeat?.project ?? 'Browser',
       time: this.getCurrentTime(),
       type: heartbeat?.entityType ?? (settings.loggingType as EntityType),
     };
@@ -233,6 +234,8 @@ class WakaTimeCore {
         return;
       }
       if (response.status === 202 || response.status === 201) {
+        // 状态只在批次结束后更新一次：逐个心跳写会让 storage 写配额（每分钟 120 次）被打满
+        const savedRespNumbers: number[] = [];
         await Promise.all(
           (data.responses ?? []).map(async (resp, respNumber) => {
             const nestedResp = resp[0];
@@ -241,7 +244,7 @@ class WakaTimeCore {
               await this.putHeartbeatsBackInQueue(heartbeats.filter((h, i) => i === respNumber));
               console.error(resp[0].error);
             } else if (nestedStatus >= 200 && nestedStatus <= 299) {
-              await changeExtensionStatus('allGood');
+              savedRespNumbers.push(respNumber);
             } else {
               if (nestedStatus !== 400) {
                 await this.putHeartbeatsBackInQueue(heartbeats.filter((h, i) => i === respNumber));
@@ -253,6 +256,9 @@ class WakaTimeCore {
             return resp;
           }),
         );
+        if (savedRespNumbers.length > 0) {
+          await changeExtensionStatus('allGood');
+        }
       } else {
         await this.putHeartbeatsBackInQueue(heartbeats);
         console.error(`Heartbeat response status: ${response.status}`);

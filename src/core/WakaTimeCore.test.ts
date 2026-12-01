@@ -66,6 +66,7 @@ describe('buildHeartbeat', () => {
     expect(heartbeat).toMatchObject({
       category: 'browsing',
       language: 'Browsing',
+      project: 'Browser',
     });
   });
 

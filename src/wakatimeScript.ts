@@ -27,11 +27,20 @@ function debounce(func: () => void, timeout = oneMinute, maxWaitTime = fiveMinut
 }
 
 const sendHeartbeat = debounce(async () => {
-  void chrome.runtime.sendMessage({ task: 'handleActivity' });
+  try {
+    await chrome.runtime.sendMessage({ task: 'handleActivity' });
+  } catch {
+    // 扩展被重载/更新后，旧页面里残留的内容脚本已失效，忽略即可
+  }
 });
 
-const sendHeartbeatMeeting = async () => {
-  await chrome.runtime.sendMessage({ isPassiveActivity: true, task: 'handleActivity' });
+const sendHeartbeatMeeting = async (): Promise<boolean> => {
+  try {
+    await chrome.runtime.sendMessage({ isPassiveActivity: true, task: 'handleActivity' });
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 chrome.runtime.onMessage.addListener(
@@ -58,9 +67,12 @@ const checkIfInAMeeting = () => {
     return;
   }
 
-  void sendHeartbeatMeeting();
-
-  setTimeout(checkIfInAMeeting, oneMinute);
+  // 扩展失效后不再重排定时器，避免旧页面里空转
+  void sendHeartbeatMeeting().then((sent) => {
+    if (sent) {
+      setTimeout(checkIfInAMeeting, oneMinute);
+    }
+  });
 };
 
 checkIfInAMeeting();
