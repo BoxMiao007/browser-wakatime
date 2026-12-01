@@ -37,3 +37,9 @@ web-ext-artifacts/
 
 # Distribution folders
 dist
+
+# Credentials / local tool state
+.env
+.env.*
+*.key
+.unipi/
