@@ -90,6 +90,126 @@ export const normalizeExclusionRules = (rules: string[]): string[] => {
   return Array.from(new Set(normalized));
 };
 
+const ruleTokens = (pattern: string): string[] => ['*', ...pattern.split(''), '*'];
+
+const epsilonClosure = (tokens: string[], states: Set<number>): Set<number> => {
+  const closure = new Set(states);
+  Array.from(states).forEach((state) => {
+    let next = state;
+    while (tokens[next] === '*') {
+      next += 1;
+      closure.add(next);
+    }
+  });
+  return closure;
+};
+
+const advanceTokens = (tokens: string[], states: Set<number>, char: string): Set<number> => {
+  const next = new Set<number>();
+  Array.from(states).forEach((state) => {
+    if (tokens[state] === '*') next.add(state);
+    else if (tokens[state] === char) next.add(state + 1);
+  });
+  return epsilonClosure(tokens, next);
+};
+
+const stateKey = (states: Set<number>): string =>
+  Array.from(states)
+    .sort((a, b) => a - b)
+    .join(',');
+
+/**
+ * 判断 broad 是否覆盖 narrow 的全部匹配范围。两条规则都按当前“URL 子串 + *”语义处理，
+ * 用有限状态搜索找反例；状态数超限时按“不覆盖”处理，宁可少提示也不误报。
+ */
+const patternCovers = (broad: string, narrow: string): boolean => {
+  const broadTokens = ruleTokens(broad);
+  const narrowTokens = ruleTokens(narrow);
+  const alphabet = Array.from(
+    new Set([...broadTokens, ...narrowTokens].filter((token) => token !== '*')),
+  );
+  alphabet.push('\u0000');
+
+  const start = {
+    broad: epsilonClosure(broadTokens, new Set([0])),
+    narrow: epsilonClosure(narrowTokens, new Set([0])),
+  };
+  const queue = [start];
+  const visited = new Set([`${stateKey(start.broad)}|${stateKey(start.narrow)}`]);
+  let checked = 0;
+
+  while (queue.length > 0 && checked < 5000) {
+    const current = queue.shift() as { broad: Set<number>; narrow: Set<number> };
+    checked += 1;
+
+    if (current.narrow.has(narrowTokens.length) && !current.broad.has(broadTokens.length)) {
+      return false;
+    }
+
+    for (const char of alphabet) {
+      const nextNarrow = advanceTokens(narrowTokens, current.narrow, char);
+      if (nextNarrow.size === 0) continue;
+      const nextBroad = advanceTokens(broadTokens, current.broad, char);
+      const key = `${stateKey(nextBroad)}|${stateKey(nextNarrow)}`;
+      if (visited.has(key)) continue;
+      visited.add(key);
+      queue.push({ broad: nextBroad, narrow: nextNarrow });
+    }
+  }
+
+  return queue.length === 0;
+};
+
+/**
+ * 为排除列表逐行生成非阻断提示。提示只针对较窄的规则，避免把更宽的规则也标成重复。
+ */
+export const getExclusionRuleWarnings = (rules: string[]): Array<string | undefined> => {
+  const parsed = rules.map(parseExclusionRule);
+  const warnings = new Array<string | undefined>(rules.length);
+  const coverageCache = new Map<string, boolean>();
+
+  const covers = (broadIndex: number, narrowIndex: number): boolean => {
+    const broad = parsed[broadIndex].normalized;
+    const narrow = parsed[narrowIndex].normalized;
+    const key = `${broad}\u0000${narrow}`;
+    const cached = coverageCache.get(key);
+    if (cached !== undefined) return cached;
+    const result = patternCovers(broad, narrow);
+    coverageCache.set(key, result);
+    return result;
+  };
+
+  for (let i = 0; i < rules.length; i += 1) {
+    if (parsed[i].error !== undefined || !parsed[i].normalized) continue;
+    for (let j = i + 1; j < rules.length; j += 1) {
+      if (parsed[j].error !== undefined || !parsed[j].normalized) continue;
+
+      if (parsed[i].normalized === parsed[j].normalized) {
+        if (!warnings[j]) {
+          warnings[j] = `与第 ${i + 1} 条规则完全相同，保存时会自动合并。`;
+        }
+        continue;
+      }
+
+      const iCoversJ = covers(i, j);
+      const jCoversI = covers(j, i);
+      if (iCoversJ && jCoversI) {
+        if (!warnings[j]) {
+          warnings[j] = `与第 ${i + 1} 条规则覆盖范围相同，可删除。`;
+        }
+      } else if (jCoversI) {
+        if (!warnings[i]) {
+          warnings[i] = `已被第 ${j + 1} 条规则「${parsed[j].normalized}」覆盖，可删除。`;
+        }
+      } else if (iCoversJ && !warnings[j]) {
+        warnings[j] = `已被第 ${i + 1} 条规则「${parsed[i].normalized}」覆盖，可删除。`;
+      }
+    }
+  }
+
+  return warnings;
+};
+
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const literalRuleRegExp = (value: string, allowWildcards: boolean): RegExp => {

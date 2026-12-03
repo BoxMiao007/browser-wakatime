@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import config, { SuccessOrFailType } from '../config/config';
 import apiKeyInvalid from '../utils/apiKey';
-import { normalizeExclusionRules, parseExclusionRule } from '../utils/exclusionRules';
+import {
+  getExclusionRuleWarnings,
+  normalizeExclusionRules,
+  parseExclusionRule,
+} from '../utils/exclusionRules';
 import { IS_CHROME } from '../utils/operatingSystem';
 import { getSettings, ProjectName, saveSettings, Settings } from '../utils/settings';
 import { logUserIn } from '../utils/user';
@@ -40,6 +44,10 @@ export default function Options(): JSX.Element {
     () =>
       state.loggingStyle === 'deny' &&
       state.denyList.some((rule) => !!parseExclusionRule(rule).error),
+    [state.denyList, state.loggingStyle],
+  );
+  const denyListWarnings = useMemo(
+    () => (state.loggingStyle === 'deny' ? getExclusionRuleWarnings(state.denyList) : []),
     [state.denyList, state.loggingStyle],
   );
 
@@ -146,6 +154,7 @@ export default function Options(): JSX.Element {
           showAllErrors={showDenyErrors}
           sites={state.denyList}
           urlPlaceholder="example.com"
+          warnings={denyListWarnings}
           helpText={
             <ul className="small mb-0 ps-3">
               <li>按域名生效：添加一次即排除该域名下的所有页面。</li>
@@ -171,6 +180,7 @@ export default function Options(): JSX.Element {
     state.allowList,
     state.denyList,
     state.loggingStyle,
+    denyListWarnings,
     showDenyErrors,
     updateAllowListState,
     updateDenyListState,

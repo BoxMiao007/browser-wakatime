@@ -89,4 +89,24 @@ describe('Options exclusion validation', () => {
     });
     expect(logUserIn).toHaveBeenCalledWith(settings.apiKey);
   });
+
+  it('warns about covered rules but still allows saving them', async () => {
+    mockedGetSettings.mockResolvedValue({
+      ...settings,
+      denyList: ['192.168.*', '192.168.1.222:3000'],
+    });
+    const user = userEvent.setup();
+    render(<Options />);
+
+    expect(await screen.findByText(/已被第 1 条规则「192\.168\.\*」覆盖/)).toHaveClass(
+      'text-warning',
+    );
+    await user.click(screen.getByRole('button', { name: '保存' }));
+
+    await waitFor(() => {
+      expect(mockedSaveSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ denyList: ['192.168.*', '192.168.1.222'] }),
+      );
+    });
+  });
 });
