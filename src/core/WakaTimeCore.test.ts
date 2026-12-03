@@ -52,6 +52,12 @@ describe('exclusion rules', () => {
     const wildcard = { ...settings, denyList: ['*.example.com'] };
     expect(WakaTimeCore.canSendHeartbeat('https://sub.example.com/x', wildcard)).toBe(false);
   });
+
+  it('does not throw or exclude everything for legacy invalid or blank rules', () => {
+    const invalid = { ...settings, denyList: ['[', ''] };
+    expect(() => WakaTimeCore.canSendHeartbeat('https://example.com/a', invalid)).not.toThrow();
+    expect(WakaTimeCore.canSendHeartbeat('https://example.com/a', invalid)).toBe(true);
+  });
 });
 
 describe('buildHeartbeat', () => {

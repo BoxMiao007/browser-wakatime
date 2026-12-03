@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import config, { SuccessOrFailType } from '../config/config';
 import apiKeyInvalid from '../utils/apiKey';
+import { normalizeExclusionRules, parseExclusionRule } from '../utils/exclusionRules';
 import { IS_CHROME } from '../utils/operatingSystem';
 import { getSettings, ProjectName, saveSettings, Settings } from '../utils/settings';
 import { logUserIn } from '../utils/user';
@@ -14,6 +15,7 @@ interface State extends Settings {
 }
 
 export default function Options(): JSX.Element {
+  const [showDenyErrors, setShowDenyErrors] = useState(false);
   const [state, setState] = useState<State>({
     alertText: config.alert.success.text,
     alertType: config.alert.success.type,
@@ -34,6 +36,12 @@ export default function Options(): JSX.Element {
   });
 
   const isApiKeyValid = useMemo(() => apiKeyInvalid(state.apiKey) === '', [state.apiKey]);
+  const hasDenyListErrors = useMemo(
+    () =>
+      state.loggingStyle === 'deny' &&
+      state.denyList.some((rule) => !!parseExclusionRule(rule).error),
+    [state.denyList, state.loggingStyle],
+  );
 
   const loggingStyleRef = useRef(null);
 
@@ -51,6 +59,11 @@ export default function Options(): JSX.Element {
 
   const handleSubmit = async () => {
     if (state.loading) return;
+    if (hasDenyListErrors) {
+      setShowDenyErrors(true);
+      return;
+    }
+    setShowDenyErrors(false);
     setState((oldState) => ({ ...oldState, loading: true }));
     await saveSettings({
       allowList: state.allowList.filter((item) => !!item.trim()),
@@ -59,7 +72,10 @@ export default function Options(): JSX.Element {
       customProjectNames: state.customProjectNames.filter(
         (item) => !!item.url.trim() && !!item.projectName.trim(),
       ),
-      denyList: state.denyList.filter((item) => !!item.trim()),
+      denyList:
+        state.loggingStyle === 'deny'
+          ? normalizeExclusionRules(state.denyList)
+          : state.denyList.filter((item) => !!item.trim()),
       extensionStatus: state.extensionStatus,
       hostname: state.hostname,
       loggingEnabled: state.loggingEnabled,
@@ -124,21 +140,18 @@ export default function Options(): JSX.Element {
     if (state.loggingStyle == 'deny') {
       return (
         <SitesList
+          getSiteError={(site) => parseExclusionRule(site).error}
           handleChange={updateDenyListState}
           label="排除的网站"
+          showAllErrors={showDenyErrors}
           sites={state.denyList}
+          urlPlaceholder="example.com"
           helpText={
             <ul className="small mb-0 ps-3">
               <li>按域名生效：添加一次即排除该域名下的所有页面。</li>
+              <li>可填域名、IP、localhost 或 * 通配符，无需协议、路径和端口。</li>
               <li>
-                可填域名、完整网址或 <code>*</code> 通配符，网址中的路径不生效。
-              </li>
-              <li>
-                例：<code>youtube.com</code>、<code>*google*</code>、
-                <code>https://example.com/a</code>
-              </li>
-              <li>
-                本地项目：<code>localhost</code>、<code>127.0.0.1</code>，不需要带端口。
+                例：<code>youtube.com</code>、<code>*google*</code>、<code>*.example.com</code>
               </li>
             </ul>
           }
@@ -158,6 +171,7 @@ export default function Options(): JSX.Element {
     state.allowList,
     state.denyList,
     state.loggingStyle,
+    showDenyErrors,
     updateAllowListState,
     updateDenyListState,
   ]);
