@@ -47,5 +47,5 @@
     "https://api.wakatime.com/*",
     "https://wakatime.com/*"
   ],
-  "version": "4.2.0.3"
+  "version": "4.2.0.4"
 }
