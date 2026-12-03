@@ -1,5 +1,6 @@
 import browser from 'webextension-polyfill';
 import config, { ExtensionStatus, LoggingStyle, LoggingType, Theme } from '../config/config';
+import { parseExclusionRule } from './exclusionRules';
 
 export interface ProjectName {
   projectName: string;
@@ -92,8 +93,12 @@ export const saveSettings = async (settings: Settings): Promise<void> => {
 export const ignoreSite = async (site: string): Promise<void> => {
   const settings = await getSettings();
   if (settings.loggingStyle === 'deny') {
-    const url = new URL(site).host;
-    settings.denyList.push(url);
+    const { normalized } = parseExclusionRule(new URL(site).hostname);
+    const alreadyExcluded = settings.denyList.some((rule) => {
+      const parsed = parseExclusionRule(rule);
+      return !parsed.error && parsed.normalized === normalized;
+    });
+    if (normalized && !alreadyExcluded) settings.denyList.push(normalized);
   } else {
     settings.allowList = settings.allowList.filter((regex) => {
       const re = new RegExp(regex.replace(/\*/g, '.*'));

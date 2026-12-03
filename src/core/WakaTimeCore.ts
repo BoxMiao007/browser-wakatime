@@ -7,26 +7,13 @@ import { Category, EntityType, Heartbeat, HeartbeatsBulkResponse } from '../type
 import getDomainFromUrl, { getDomain } from '../utils/getDomainFromUrl';
 import { IS_EDGE, IS_FIREFOX, getOperatingSystem } from '../utils/operatingSystem';
 import { Settings, getApiUrl, getSettings } from '../utils/settings';
+import { matchesExclusionRule } from '../utils/exclusionRules';
 
 import { OptionalHeartbeat } from '../types/sites';
 import { changeExtensionStatus } from '../utils/changeExtensionStatus';
 
 /* eslint-disable no-fallthrough */
 /* eslint-disable default-case */
-
-/**
- * 排除规则按域名生效：条目写域名、URL 或通配都能命中该域名下的所有页面，避免同一域名的不同网页重复添加。
- */
-const matchesSiteRule = (pattern: string, url: string): boolean => {
-  const domain = pattern
-    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
-    .replace(/^www\./i, '')
-    .split('/')[0];
-  return (
-    new RegExp(pattern.replace(/\*/g, '.*')).test(url) ||
-    new RegExp(domain.replace(/\*/g, '.*')).test(url)
-  );
-};
 
 class WakaTimeCore {
   tabsWithDevtoolsOpen: Tabs.Tab[];
@@ -79,7 +66,7 @@ class WakaTimeCore {
     }
 
     if (settings.loggingStyle === 'deny') {
-      return !settings.denyList.some((pattern) => matchesSiteRule(pattern, url));
+      return !settings.denyList.some((pattern) => matchesExclusionRule(pattern, url));
     }
     return (
       settings.allowList.find((pattern) => {
