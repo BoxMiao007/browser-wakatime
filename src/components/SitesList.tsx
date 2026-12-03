@@ -9,6 +9,7 @@ type Props = {
   showAllErrors?: boolean;
   sites: string[];
   urlPlaceholder?: string;
+  warnings?: Array<string | undefined>;
 };
 
 export default function SitesList({
@@ -19,6 +20,7 @@ export default function SitesList({
   sites,
   helpText,
   showAllErrors = false,
+  warnings,
 }: Props): JSX.Element {
   const listId = useId();
   const [blurredSites, setBlurredSites] = useState<number[]>([]);
@@ -59,12 +61,14 @@ export default function SitesList({
           {sites.map((site, i) => {
             const error = getSiteError?.(site);
             const showError = !!error && (showAllErrors || blurredSites.includes(i));
+            const showWarning = !showError && !!warnings?.[i];
             const errorId = `${listId}-error-${i}`;
+            const warningId = `${listId}-warning-${i}`;
             return (
               <div key={i} className="d-flex align-items-start gap-2">
                 <div className="flex-fill">
                   <input
-                    aria-describedby={showError ? errorId : undefined}
+                    aria-describedby={showError ? errorId : showWarning ? warningId : undefined}
                     aria-invalid={showError}
                     placeholder={urlPlaceholder ?? 'https://google.com'}
                     className={`form-control ${showError ? 'is-invalid' : ''}`}
@@ -75,6 +79,12 @@ export default function SitesList({
                   {showError ? (
                     <div id={errorId} className="invalid-feedback">
                       {error}
+                    </div>
+                  ) : null}
+                  {showWarning ? (
+                    <div id={warningId} className="small text-warning mt-1">
+                      <i className="fa fa-fw fa-exclamation-triangle me-1" aria-hidden="true" />
+                      {warnings[i]}
                     </div>
                   ) : null}
                 </div>

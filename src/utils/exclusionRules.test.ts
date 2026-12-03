@@ -1,4 +1,5 @@
 import {
+  getExclusionRuleWarnings,
   matchesExclusionRule,
   normalizeExclusionRules,
   parseExclusionRule,
@@ -53,6 +54,53 @@ describe('normalizeExclusionRules', () => {
     expect(
       normalizeExclusionRules([' Example.com ', 'example.com', '', 'www.example.com', 'test.cn']),
     ).toEqual(['example.com', 'test.cn']);
+  });
+});
+
+describe('getExclusionRuleWarnings', () => {
+  it('warns when a specific IP is covered by a wildcard rule', () => {
+    expect(getExclusionRuleWarnings(['192.168.*', '192.168.1.222:3000'])).toEqual([
+      undefined,
+      '已被第 1 条规则「192.168.*」覆盖，可删除。',
+    ]);
+  });
+
+  it('warns when one wildcard rule covers another', () => {
+    expect(getExclusionRuleWarnings(['192.168.*', '192.168.1.*'])).toEqual([
+      undefined,
+      '已被第 1 条规则「192.168.*」覆盖，可删除。',
+    ]);
+  });
+
+  it('detects cover when the broader rule is entered later', () => {
+    expect(getExclusionRuleWarnings(['192.168.1.222', '192.168.*'])).toEqual([
+      '已被第 2 条规则「192.168.*」覆盖，可删除。',
+      undefined,
+    ]);
+  });
+
+  it('warns about exact duplicates that will be merged on save', () => {
+    expect(getExclusionRuleWarnings(['Example.com', 'example.com'])).toEqual([
+      undefined,
+      '与第 1 条规则完全相同，保存时会自动合并。',
+    ]);
+  });
+
+  it('warns about different patterns with the same coverage', () => {
+    expect(getExclusionRuleWarnings(['google.com', '*google.com*'])).toEqual([
+      undefined,
+      '与第 1 条规则覆盖范围相同，可删除。',
+    ]);
+  });
+
+  it('does not warn for unrelated, blank or invalid rules', () => {
+    expect(getExclusionRuleWarnings(['example.com', '192.168.*', '', '[', 'localhost'])).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 });
 

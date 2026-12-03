@@ -65,4 +65,35 @@ describe('SitesList', () => {
 
     expect(screen.queryByText('请只填写域名')).not.toBeInTheDocument();
   });
+
+  it('shows a yellow non-blocking warning below the matching row', () => {
+    render(
+      <SitesList
+        handleChange={jest.fn()}
+        helpText=""
+        label="排除的网站"
+        sites={['192.168.*', '192.168.1.222']}
+        warnings={[undefined, '已被第 1 条规则覆盖，可删除。']}
+      />,
+    );
+
+    expect(screen.getByText('已被第 1 条规则覆盖，可删除。')).toHaveClass('text-warning');
+  });
+
+  it('shows the error instead of the warning when a row is invalid', () => {
+    render(
+      <SitesList
+        getSiteError={getSiteError}
+        handleChange={jest.fn()}
+        helpText=""
+        label="排除的网站"
+        showAllErrors
+        sites={['https://example.com/a']}
+        warnings={['这条规则已被覆盖。']}
+      />,
+    );
+
+    expect(screen.getByText('请只填写域名')).toHaveClass('invalid-feedback');
+    expect(screen.queryByText('这条规则已被覆盖。')).not.toBeInTheDocument();
+  });
 });
