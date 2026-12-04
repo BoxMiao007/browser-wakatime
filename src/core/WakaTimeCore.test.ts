@@ -23,7 +23,6 @@ const settings: Settings = {
   allowList: [],
   apiKey: '',
   apiUrl: config.apiUrl,
-  customProjectNames: [],
   denyList: [],
   extensionStatus: 'allGood',
   hostname: '',
@@ -87,6 +86,23 @@ describe('buildHeartbeat', () => {
       false,
     );
     expect(heartbeat).toMatchObject({ category: 'meeting', language: '<<LAST_LANGUAGE>>' });
+  });
+
+  it('ignores the project reported by the site parser', async () => {
+    sendMessage.mockResolvedValue({
+      heartbeat: { category: 'coding', language: 'YAML', project: 'boxmiao-scoop' },
+    });
+    const heartbeat = await WakaTimeCore.buildHeartbeat(
+      'https://github.com/BoxMiao007/boxmiao-scoop/actions/workflows/excavator.yml',
+      settings,
+      tab,
+      false,
+    );
+    expect(heartbeat).toMatchObject({
+      category: 'coding',
+      language: 'YAML',
+      project: 'Browser',
+    });
   });
 
   it('treats a page without a content script as having no parser', async () => {

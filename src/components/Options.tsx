@@ -7,9 +7,8 @@ import {
   parseExclusionRule,
 } from '../utils/exclusionRules';
 import { IS_CHROME } from '../utils/operatingSystem';
-import { getSettings, ProjectName, saveSettings, Settings } from '../utils/settings';
+import { getSettings, saveSettings, Settings } from '../utils/settings';
 import { logUserIn } from '../utils/user';
-import CustomProjectNameList from './CustomProjectNameList';
 import SitesList from './SitesList';
 
 interface State extends Settings {
@@ -26,7 +25,6 @@ export default function Options(): JSX.Element {
     allowList: [],
     apiKey: '',
     apiUrl: config.apiUrl,
-    customProjectNames: [],
     denyList: [],
     extensionStatus: 'allGood',
     hostname: '',
@@ -77,9 +75,6 @@ export default function Options(): JSX.Element {
       allowList: state.allowList.filter((item) => !!item.trim()),
       apiKey: state.apiKey,
       apiUrl: state.apiUrl,
-      customProjectNames: state.customProjectNames.filter(
-        (item) => !!item.url.trim() && !!item.projectName.trim(),
-      ),
       denyList:
         state.loggingStyle === 'deny'
           ? normalizeExclusionRules(state.denyList)
@@ -111,13 +106,6 @@ export default function Options(): JSX.Element {
     setState((oldState) => ({
       ...oldState,
       allowList,
-    }));
-  }, []);
-
-  const updateCustomProjectNamesState = useCallback((customProjectNames: ProjectName[]) => {
-    setState((oldState) => ({
-      ...oldState,
-      customProjectNames,
     }));
   }, []);
 
@@ -254,13 +242,6 @@ export default function Options(): JSX.Element {
                 本机名称，可留空，默认使用 &apos;Unknown Hostname&apos;。
               </span>
             </div>
-
-            <CustomProjectNameList
-              sites={state.customProjectNames}
-              label="自定义项目名"
-              handleChange={updateCustomProjectNamesState}
-              helpText=""
-            />
 
             <div className="form-group mb-4">
               <label htmlFor="apiUrl" className="form-label mb-0">
