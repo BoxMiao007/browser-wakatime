@@ -39,7 +39,6 @@ const settings: Settings = {
   allowList: [],
   apiKey: '00000000-0000-0000-0000-000000000000',
   apiUrl: config.apiUrl,
-  customProjectNames: [],
   denyList: [],
   extensionStatus: 'allGood',
   hostname: '',
@@ -107,6 +106,14 @@ describe('Options exclusion validation', () => {
       expect(mockedSaveSettings).toHaveBeenCalledWith(
         expect.objectContaining({ denyList: ['192.168.*', '192.168.1.222'] }),
       );
+    });
+  });
+
+  it('no longer offers the custom project name setting', async () => {
+    render(<Options />);
+
+    await waitFor(() => {
+      expect(screen.queryByText('自定义项目名')).not.toBeInTheDocument();
     });
   });
 });

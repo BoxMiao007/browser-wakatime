@@ -2,16 +2,10 @@ import browser from 'webextension-polyfill';
 import config, { ExtensionStatus, LoggingStyle, LoggingType, Theme } from '../config/config';
 import { parseExclusionRule } from './exclusionRules';
 
-export interface ProjectName {
-  projectName: string;
-  url: string;
-}
-
 export interface Settings {
   allowList: string[];
   apiKey: string;
   apiUrl: string;
-  customProjectNames: ProjectName[];
   denyList: string[];
   extensionStatus: ExtensionStatus;
   hostname: string;
@@ -29,7 +23,6 @@ export const getSettings = async (): Promise<Settings> => {
     apiKey: config.apiKey,
     apiUrl: config.apiUrl,
     blacklist: null,
-    customProjectNames: [],
     denyList: [],
     hostname: config.hostname,
     loggingEnabled: config.loggingEnabled,
@@ -68,7 +61,6 @@ export const getSettings = async (): Promise<Settings> => {
     allowList: settings.allowList,
     apiKey: settings.apiKey,
     apiUrl: settings.apiUrl,
-    customProjectNames: settings.customProjectNames,
     denyList: settings.denyList,
     extensionStatus: settings.extensionStatus,
     hostname: settings.hostname,

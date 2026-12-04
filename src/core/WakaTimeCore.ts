@@ -76,14 +76,6 @@ class WakaTimeCore {
     );
   }
 
-  getProjectNameFromList(url: string, settings: Settings) {
-    const site = settings.customProjectNames.find((pattern) => {
-      const re = new RegExp(pattern.url);
-      return re.test(url);
-    });
-    return site?.projectName;
-  }
-
   async handleActivity(tabId: number, isPassiveActivity: boolean = false) {
     const settings = await getSettings();
     if (!settings.loggingEnabled) {
@@ -151,8 +143,6 @@ class WakaTimeCore {
 
     const entity = settings.loggingType === 'domain' ? getDomainFromUrl(url) : url;
 
-    const projectNameFromList = this.getProjectNameFromList(url, settings);
-
     return {
       branch: heartbeat?.branch ?? '<<LAST_BRANCH>>',
       category: heartbeat?.category ?? Category.browsing,
@@ -162,8 +152,8 @@ class WakaTimeCore {
       // 浏览页没有语言，写 Browsing 以便和真正未识别的记录区分；代价是它会成为 <<LAST_LANGUAGE>> 的继承值
       language: heartbeat?.language ?? 'Browsing',
       plugin: heartbeat?.plugin,
-      // 浏览页没有项目，兜底写 Browser，避免全部落在“无项目”里；站点解析器或自定义映射有值时保留
-      project: projectNameFromList ?? heartbeat?.project ?? 'Browser',
+      // 所有浏览统一记 Browser，避免站点解析器按仓库名、会议名等创建零散项目
+      project: 'Browser',
       time: this.getCurrentTime(),
       type: heartbeat?.entityType ?? (settings.loggingType as EntityType),
     };
